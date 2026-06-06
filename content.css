@@ -17,12 +17,22 @@
   overflow: visible;
 }
 
-/* ─── Toolbar ─── */
-#wn-toolbar {
+/* ─── Toolbar group (fixed container for minimap + toolbar) ─── */
+#wn-tb-group {
   position: fixed !important;
   top: 80px;
   right: 16px;
   z-index: 2147483647;
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  gap: 5px;
+  user-select: none;
+  font-family: system-ui, sans-serif;
+}
+
+/* ─── Toolbar ─── */
+#wn-toolbar {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -31,8 +41,6 @@
   background: #1e1e2e;
   border-radius: 14px;
   box-shadow: 0 4px 24px rgba(0,0,0,0.45);
-  user-select: none;
-  font-family: system-ui, sans-serif;
   min-width: 44px;
 }
 
@@ -223,4 +231,48 @@
   background: rgba(255,215,0,0.05);
   pointer-events: none;
   border-radius: 4px;
+}
+
+/* ─── Minimap scrollbar (lives inside #wn-tb-group, same height as toolbar) ─── */
+#wn-minimap {
+  position: relative;
+  width: 14px;
+  background: rgba(20, 20, 35, 0.85);
+  border-radius: 8px;
+  cursor: pointer;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.45);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+/* Current viewport indicator */
+#wn-minimap-vp {
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+  pointer-events: none;
+  min-height: 14px;
+  transition: top 0.08s, height 0.08s;
+}
+
+/* Note position bars */
+.wn-mm-bar {
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  height: 4px;
+  border-radius: 2px;
+  cursor: pointer;
+  transform: translateY(-50%);
+  opacity: 0.9;
+  transition: opacity 0.15s, height 0.1s;
+  pointer-events: all;
+}
+.wn-mm-bar:hover {
+  opacity: 1;
+  height: 6px;
+  left: 2px;
+  right: 2px;
 }

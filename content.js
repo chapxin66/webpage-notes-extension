@@ -103,6 +103,7 @@
 
   /* ───────── DOM refs ───────── */
   let toolbar, overlay, svgEl, drawCanvas, drawCtx, rectPreview;
+  let minimap, minimapVp;
 
   /* ══════════════════════════════════════════
      INIT
@@ -110,6 +111,7 @@
   function init() {
     createOverlay();
     createToolbar();
+    createMinimap();
     loadNotes();
     watchLangChange();
     listenMessages();
@@ -154,6 +156,10 @@
      TOOLBAR
   ══════════════════════════════════════════ */
   function createToolbar() {
+    // Outer group: holds minimap + toolbar side by side, and is what gets dragged
+    const group = document.createElement('div');
+    group.id = 'wn-tb-group';
+
     toolbar = document.createElement('div');
     toolbar.id = 'wn-toolbar';
     toolbar.innerHTML = `
@@ -181,7 +187,8 @@
       <button class="wn-btn" id="wn-btn-toggle" title="显示/隐藏笔记">👁</button>
       <button class="wn-btn" id="wn-btn-board" title="查看过往笔记">📋</button>
     `;
-    document.body.appendChild(toolbar);
+    group.appendChild(toolbar);
+    document.body.appendChild(group);
     updateColorSwatch();
     setupToolbarEvents();
   }
@@ -241,21 +248,22 @@
       send({ type: 'OPEN_NOTES_BOARD' });
     });
 
-    // Draggable toolbar
+    // Draggable: drag moves the whole group (minimap + toolbar)
+    const group = document.getElementById('wn-tb-group');
     const dragHandle = document.getElementById('wn-tb-drag');
     let dragging = false, ox = 0, oy = 0;
     dragHandle.addEventListener('mousedown', e => {
       dragging = true;
-      ox = e.clientX - toolbar.getBoundingClientRect().left;
-      oy = e.clientY - toolbar.getBoundingClientRect().top;
+      ox = e.clientX - group.getBoundingClientRect().left;
+      oy = e.clientY - group.getBoundingClientRect().top;
       e.preventDefault();
     });
     document.addEventListener('mousemove', e => {
       if (!dragging) return;
-      toolbar.style.left = (e.clientX - ox) + 'px';
-      toolbar.style.top = (e.clientY - oy) + 'px';
-      toolbar.style.right = 'auto';
-      toolbar.style.bottom = 'auto';
+      group.style.left = (e.clientX - ox) + 'px';
+      group.style.top = (e.clientY - oy) + 'px';
+      group.style.right = 'auto';
+      group.style.bottom = 'auto';
     });
     document.addEventListener('mouseup', () => { dragging = false; });
 
@@ -407,6 +415,7 @@
     const note = makeBaseNote({ ...extra, anchor: anchor || null });
     state.notes.push(note);
     renderNote(note);
+    updateMinimap();
     persistNote(note);
   }
 
@@ -548,23 +557,6 @@
      RESOLVE POSITION (anchor-aware)
   ══════════════════════════════════════════ */
   function resolvePosition(note) {
-    // Try anchor element
-    if (note.anchor && note.anchor.selector) {
-      try {
-        const el = document.querySelector(note.anchor.selector);
-        if (el && el.textContent.includes((note.anchor.text || '').slice(0, 20))) {
-          const rect = el.getBoundingClientRect();
-          const elPageY = rect.top + window.scrollY;
-          const elPageX = rect.left + window.scrollX;
-          // Offset from anchor: original pos - original anchor pos
-          if (note.anchorOffset) {
-            return { x: elPageX + note.anchorOffset.x, y: elPageY + note.anchorOffset.y };
-          }
-          return { x: note.x || 0, y: elPageY + (note.y - (note.anchorY || note.y)) };
-        }
-      } catch { /* ignore */ }
-    }
-    // Fallback: stored x/y
     return { x: note.x || 0, y: note.y || 0 };
   }
 
@@ -583,6 +575,7 @@
     overlay.querySelectorAll('.wn-note').forEach(e => e.remove());
     svgEl.querySelectorAll('[data-note-id]').forEach(e => e.remove());
     state.notes.forEach(note => renderNote(note));
+    updateMinimap();
   }
 
   async function persistNote(note) {
@@ -597,7 +590,66 @@
     if (svgEl2) svgEl2.remove();
     // Remove from state
     state.notes = state.notes.filter(n => n.id !== noteId);
+    updateMinimap();
     await send({ type: 'DELETE_NOTE', url: state.pageUrl, noteId });
+  }
+
+  /* ══════════════════════════════════════════
+     MINIMAP SCROLLBAR
+  ══════════════════════════════════════════ */
+  function createMinimap() {
+    const group = document.getElementById('wn-tb-group');
+
+    minimap = document.createElement('div');
+    minimap.id = 'wn-minimap';
+
+    minimapVp = document.createElement('div');
+    minimapVp.id = 'wn-minimap-vp';
+    minimap.appendChild(minimapVp);
+
+    // Insert minimap to the LEFT of the toolbar
+    group.insertBefore(minimap, toolbar);
+
+    // Click anywhere → scroll to that % of document
+    minimap.addEventListener('click', e => {
+      if (e.target.classList.contains('wn-mm-bar')) return;
+      const rect = minimap.getBoundingClientRect();
+      const ratio = (e.clientY - rect.top) / rect.height;
+      const docH = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
+      window.scrollTo({ top: ratio * docH - window.innerHeight / 2, behavior: 'smooth' });
+    });
+
+    window.addEventListener('scroll', updateMinimap, { passive: true });
+    window.addEventListener('resize', updateMinimap, { passive: true });
+  }
+
+  function updateMinimap() {
+    if (!minimap) return;
+    const docH = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight, 1);
+    const winH = window.innerHeight;
+    const scrollTop = window.scrollY;
+
+    // Viewport indicator position
+    minimapVp.style.top = (scrollTop / docH * 100) + '%';
+    minimapVp.style.height = Math.max(4, winH / docH * 100) + '%';
+
+    // Remove old note bars
+    minimap.querySelectorAll('.wn-mm-bar').forEach(b => b.remove());
+
+    // Draw a bar for each note
+    state.notes.forEach(note => {
+      const noteY = note.y != null ? note.y : (note.yPct || 0) * docH;
+      const bar = document.createElement('div');
+      bar.className = 'wn-mm-bar';
+      bar.style.top = (noteY / docH * 100) + '%';
+      bar.style.background = note.color || '#FFD700';
+      bar.title = note.type === 'text' ? (note.content || '文字笔记') : (note.type === 'rect' ? '矩形标注' : '绘画');
+      bar.addEventListener('click', e => {
+        e.stopPropagation();
+        window.scrollTo({ top: Math.max(0, noteY - winH / 2), behavior: 'smooth' });
+      });
+      minimap.appendChild(bar);
+    });
   }
 
   /* ══════════════════════════════════════════
@@ -606,6 +658,7 @@
   function toggleVisibility() {
     state.visible = !state.visible;
     overlay.style.display = state.visible ? '' : 'none';
+    if (minimap) minimap.style.opacity = state.visible ? '1' : '0.3';
     document.getElementById('wn-btn-toggle').style.opacity = state.visible ? '1' : '0.5';
   }
 
