@@ -1,0 +1,60 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  width: 280px;
+  font-family: system-ui, -apple-system, sans-serif;
+  background: #13131f;
+  color: #e0e0e0;
+  font-size: 14px;
+}
+#app { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 18px;
+  font-weight: 700;
+  color: #fff;
+}
+.logo { font-size: 22px; }
+
+.status-card {
+  background: #1e1e30;
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  justify-content: space-around;
+}
+.stat { text-align: center; }
+.stat-num { display: block; font-size: 26px; font-weight: 700; color: #5865f2; }
+.stat-label { font-size: 11px; color: #888; margin-top: 2px; display: block; }
+
+.url-line {
+  font-size: 11px;
+  color: #666;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: #1a1a28;
+  padding: 6px 10px;
+  border-radius: 8px;
+}
+
+.actions { display: flex; flex-direction: column; gap: 8px; }
+.btn {
+  width: 100%;
+  padding: 10px;
+  border: none;
+  border-radius: 10px;
+  font-size: 14px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: opacity 0.15s, transform 0.1s;
+}
+.btn:hover { opacity: 0.88; transform: translateY(-1px); }
+.btn:active { transform: translateY(0); }
+.btn-primary { background: #5865f2; color: #fff; }
+.btn-secondary { background: #2e2e42; color: #ccc; }
+
+.tips { display: flex; flex-direction: column; gap: 4px; }
+.tip { font-size: 11px; color: #555; }

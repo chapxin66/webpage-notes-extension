@@ -1,0 +1,35 @@
+{
+  "manifest_version": 3,
+  "name": "WebNotes 网页笔记",
+  "version": "1.0.0",
+  "description": "在任意网页上做笔记：文字、矩形标注、自由绘画、一键翻译、历史笔记板",
+  "permissions": [
+    "storage",
+    "activeTab",
+    "tabs",
+    "scripting"
+  ],
+  "host_permissions": ["<all_urls>"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "css": ["content.css"],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "WebNotes 网页笔记"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": ["notes-board.html", "notes-board.js", "notes-board.css"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}

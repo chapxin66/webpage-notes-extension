@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WebNotes</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div id="app">
+    <div class="header">
+      <span class="logo">📝</span>
+      <span class="title">WebNotes</span>
+    </div>
+
+    <div class="status-card">
+      <div class="stat">
+        <span class="stat-num" id="note-count">—</span>
+        <span class="stat-label">当前页面笔记</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num" id="total-count">—</span>
+        <span class="stat-label">总笔记数</span>
+      </div>
+    </div>
+
+    <div class="url-line" id="current-url" title=""></div>
+
+    <div class="actions">
+      <button id="btn-toggle" class="btn btn-secondary">👁 显示/隐藏笔记</button>
+      <button id="btn-board" class="btn btn-primary">📋 查看过往笔记</button>
+    </div>
+
+    <div class="tips">
+      <div class="tip">⌨ T/R/D 快速切换工具</div>
+      <div class="tip">⌨ Esc 切回选择模式</div>
+      <div class="tip">🌐 翻译按钮在悬浮工具栏中</div>
+    </div>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

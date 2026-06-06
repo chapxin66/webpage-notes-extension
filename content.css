@@ -1,0 +1,226 @@
+/* content.css - WebNotes overlay styles */
+
+#wn-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 2147483640;
+  overflow: visible;
+}
+
+#wn-svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: inherit;
+  overflow: visible;
+}
+
+/* ─── Toolbar ─── */
+#wn-toolbar {
+  position: fixed !important;
+  top: 80px;
+  right: 16px;
+  z-index: 2147483647;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 8px;
+  background: #1e1e2e;
+  border-radius: 14px;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.45);
+  user-select: none;
+  font-family: system-ui, sans-serif;
+  min-width: 44px;
+}
+
+#wn-tb-drag {
+  color: #888;
+  font-size: 16px;
+  cursor: grab;
+  padding: 2px 4px;
+  border-radius: 6px;
+  transition: background 0.15s;
+}
+#wn-tb-drag:hover { background: #333; }
+
+.wn-sep {
+  width: 28px;
+  height: 1px;
+  background: #333;
+  margin: 2px 0;
+}
+
+.wn-btn {
+  width: 36px;
+  height: 36px;
+  border: none;
+  background: transparent;
+  color: #ccc;
+  font-size: 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, color 0.15s;
+}
+.wn-btn:hover { background: #333; color: #fff; }
+.wn-btn.active { background: #5865f2; color: #fff; }
+
+/* Color picker */
+#wn-color-wrap { position: relative; }
+#wn-color-swatch {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 3px solid #555;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+#wn-color-swatch:hover { border-color: #aaa; }
+
+#wn-color-palette {
+  display: none;
+  position: absolute;
+  right: 48px;
+  top: 0;
+  background: #1e1e2e;
+  border: 1px solid #444;
+  border-radius: 10px;
+  padding: 8px;
+  grid-template-columns: repeat(4, 24px);
+  gap: 6px;
+  z-index: 2147483648;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+}
+.wn-color-opt {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: border-color 0.15s, transform 0.1s;
+}
+.wn-color-opt:hover { border-color: #fff; transform: scale(1.15); }
+#wn-color-custom {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  background: none;
+}
+
+/* Stroke slider */
+#wn-width-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: #888;
+  font-size: 11px;
+}
+#wn-stroke-slider {
+  -webkit-appearance: none;
+  width: 28px;
+  height: 60px;
+  writing-mode: vertical-lr;
+  direction: rtl;
+  background: #333;
+  border-radius: 4px;
+  cursor: pointer;
+  outline: none;
+}
+#wn-stroke-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #5865f2;
+}
+
+/* ─── Text notes ─── */
+.wn-note {
+  position: absolute;
+  z-index: 2147483644;
+  pointer-events: all;
+}
+
+.wn-note-text {
+  min-width: 140px;
+  max-width: 320px;
+  background: rgba(255, 255, 255, 0.97);
+  border: 2px solid #FFD700;
+  border-radius: 10px;
+  box-shadow: 0 4px 18px rgba(0,0,0,0.25);
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+  overflow: hidden;
+}
+
+.wn-note-header {
+  display: flex;
+  align-items: center;
+  padding: 4px 6px;
+  gap: 6px;
+  cursor: grab;
+}
+.wn-note-drag { font-size: 14px; opacity: 0.6; flex: 1; }
+.wn-note-del {
+  background: none;
+  border: none;
+  color: rgba(0,0,0,0.5);
+  cursor: pointer;
+  font-size: 13px;
+  padding: 0 2px;
+  line-height: 1;
+  border-radius: 4px;
+}
+.wn-note-del:hover { background: rgba(0,0,0,0.15); color: #000; }
+
+.wn-text-content {
+  padding: 8px 10px;
+  min-height: 36px;
+  outline: none;
+  color: #222;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* ─── Rect notes ─── */
+.wn-note-rect {
+  background: transparent;
+  border: 3px solid #FFD700;
+  border-radius: 4px;
+  pointer-events: all;
+  cursor: move;
+}
+.wn-note-rect .wn-note-del {
+  position: absolute;
+  top: -12px;
+  right: -12px;
+  background: #fff;
+  border: 1px solid #ccc;
+  border-radius: 50%;
+  width: 22px;
+  height: 22px;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+}
+
+.wn-rect-preview {
+  position: absolute;
+  border: 2px dashed #FFD700;
+  background: rgba(255,215,0,0.05);
+  pointer-events: none;
+  border-radius: 4px;
+}

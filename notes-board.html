@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WebNotes — 笔记板</title>
+  <link rel="stylesheet" href="notes-board.css">
+</head>
+<body>
+  <div id="topbar">
+    <div class="tb-left">
+      <span class="logo">📝</span>
+      <span class="title">WebNotes 笔记板</span>
+    </div>
+    <div class="tb-right">
+      <button id="btn-translate-all" class="tb-btn" title="翻译所有笔记内容">🌐 翻译笔记</button>
+      <div class="zoom-ctrl">
+        <button id="btn-zoom-out" class="tb-btn">－</button>
+        <span id="zoom-label">100%</span>
+        <button id="btn-zoom-in" class="tb-btn">＋</button>
+        <button id="btn-zoom-reset" class="tb-btn small">重置</button>
+      </div>
+      <input type="text" id="search-box" placeholder="🔍 搜索笔记…">
+    </div>
+  </div>
+
+  <div id="board-wrap">
+    <div id="board">
+      <div id="board-inner">
+        <!-- Groups inserted by JS -->
+        <div id="empty-state">
+          <div class="empty-icon">📭</div>
+          <div class="empty-title">还没有笔记</div>
+          <div class="empty-sub">在任意网页上打开插件，选择工具开始做笔记吧！</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="notes-board.js"></script>
+</body>
+</html>
