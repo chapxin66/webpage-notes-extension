@@ -27,7 +27,7 @@ async function init() {
   // Toggle visibility button
   document.getElementById('btn-toggle').addEventListener('click', async () => {
     try {
-      await chrome.tabs.sendMessage(tab.id, { type: 'TOGGLE_VISIBILITY' });
+      await chrome.tabs.sendMessage(tab.id, { type: 'TOGGLE_TOOLBAR' });
     } catch { /* content script may not be injected */ }
     window.close();
   });

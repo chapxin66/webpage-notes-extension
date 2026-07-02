@@ -41,7 +41,8 @@
   background: #1e1e2e;
   border-radius: 14px;
   box-shadow: 0 4px 24px rgba(0,0,0,0.45);
-  min-width: 44px;
+  width: 52px;
+  flex-shrink: 0;
 }
 
 #wn-tb-drag {

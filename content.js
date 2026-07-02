@@ -102,7 +102,7 @@
   };
 
   /* ───────── DOM refs ───────── */
-  let toolbar, overlay, svgEl, drawCanvas, drawCtx, rectPreview;
+  let toolbar, overlay, svgEl, rectPreview;
   let minimap, minimapVp;
 
   /* ══════════════════════════════════════════
@@ -353,7 +353,13 @@
     } else if (state.tool === 'draw') {
       removeLiveDrawPreview();
       if (state.drawPoints.length > 2) {
-        addNote({ type: 'draw', points: state.drawPoints });
+        const pts = state.drawPoints;
+        addNote({
+          type: 'draw',
+          points: pts,
+          x: Math.min(...pts.map(p => p.x)),
+          y: Math.min(...pts.map(p => p.y)),
+        });
       }
       state.drawPoints = [];
     }
@@ -491,13 +497,6 @@
 
   function renderDrawNote(note) {
     if (!note.points || note.points.length < 2) return null;
-    // Bounding box
-    const xs = note.points.map(p => p.x);
-    const ys = note.points.map(p => p.y);
-    const minX = Math.min(...xs), minY = Math.min(...ys);
-    const maxX = Math.max(...xs), maxY = Math.max(...ys);
-    const pad = (note.strokeWidth || 3) + 4;
-
     const pathEl = document.createElementNS('http://www.w3.org/2000/svg', 'path');
     const relPoints = note.points.map(p => ({ x: p.x, y: p.y }));
     pathEl.setAttribute('d', pointsToPath(relPoints));
@@ -638,7 +637,9 @@
 
     // Draw a bar for each note
     state.notes.forEach(note => {
-      const noteY = note.y != null ? note.y : (note.yPct || 0) * docH;
+      const noteY = note.y != null ? note.y
+        : note.points && note.points.length ? Math.min(...note.points.map(p => p.y))
+        : (note.yPct || 0) * docH;
       const bar = document.createElement('div');
       bar.className = 'wn-mm-bar';
       bar.style.top = (noteY / docH * 100) + '%';
@@ -655,18 +656,28 @@
   /* ══════════════════════════════════════════
      VISIBILITY TOGGLE
   ══════════════════════════════════════════ */
+  // 👁 toolbar button: only show/hide notes overlay
   function toggleVisibility() {
     state.visible = !state.visible;
     overlay.style.display = state.visible ? '' : 'none';
-    if (minimap) minimap.style.opacity = state.visible ? '1' : '0.3';
-    document.getElementById('wn-btn-toggle').style.opacity = state.visible ? '1' : '0.5';
+    document.getElementById('wn-btn-toggle').style.opacity = state.visible ? '1' : '0.45';
+  }
+
+  // Popup "打开/关闭工具条": hide the entire plugin UI
+  function toggleToolbar() {
+    const group = document.getElementById('wn-tb-group');
+    if (!group) return;
+    const hidden = group.style.display === 'none';
+    group.style.display = hidden ? '' : 'none';
+    // Also sync overlay visibility with toolbar state
+    overlay.style.display = hidden ? '' : 'none';
+    state.visible = hidden;
   }
 
   /* ══════════════════════════════════════════
      TRANSLATION
   ══════════════════════════════════════════ */
   function toggleTranslate() {
-    const btn = document.getElementById('wn-btn-translate');
     if (state.isGoogTranslate) {
       // Already on translate.goog → go back to original
       const orig = normalizeUrlLocal(window.location.href);
@@ -697,11 +708,11 @@
      LISTEN FOR MESSAGES FROM POPUP
   ══════════════════════════════════════════ */
   function listenMessages() {
-    chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+    chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
       if (msg.type === 'GET_STATUS') {
         sendResponse({ noteCount: state.notes.length, url: state.pageUrl });
-      } else if (msg.type === 'TOGGLE_VISIBILITY') {
-        toggleVisibility();
+      } else if (msg.type === 'TOGGLE_TOOLBAR') {
+        toggleToolbar();
         sendResponse({});
       }
       return false;
